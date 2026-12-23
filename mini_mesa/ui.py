@@ -2436,6 +2436,16 @@ class MainFrame(wx.Frame):
             wx.EVT_BUTTON, self._on_eq_save_preset_clicked
         )
 
+        self.eq_cancel_preset_button = wx.Button(
+            box_eq, label="Cancelar edição"
+        )
+        _set_button_accessible_name(
+            self.eq_cancel_preset_button, "Cancelar edição da predefinição"
+        )
+        self.eq_cancel_preset_button.Bind(
+            wx.EVT_BUTTON, self._on_eq_cancel_edit_clicked
+        )
+
         eq_box.Add(self.eq_checkbox, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         eq_box.Add(self.eq_preset_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         eq_box.Add(self.eq_preset_choice, 0, wx.ALL | wx.EXPAND, 8)
@@ -2450,6 +2460,7 @@ class MainFrame(wx.Frame):
         eq_box.Add(agudos_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 6)
         eq_box.Add(self.eq_reset_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         eq_box.Add(self.eq_save_preset_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        eq_box.Add(self.eq_cancel_preset_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         cleanup_root.Add(eq_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 12)
 
         preset_name = self.preferences.eq_preset
@@ -2826,6 +2837,12 @@ class MainFrame(wx.Frame):
 
     def _on_navigation_key(self, event: wx.KeyEvent) -> None:
         key = event.GetKeyCode()
+        if key == wx.WXK_ESCAPE and getattr(self, "_editing_eq_preset", ""):
+            # Esc cancela a edição da predefinição, igual ao botão
+            # Cancelar edição: volta os ganhos salvos e o foco para
+            # a Predefinição. Fora da edição, o Esc não faz nada.
+            self._on_eq_cancel_edit_clicked(event)
+            return
         if event.ControlDown() and not event.AltDown() and key == wx.WXK_TAB:
             step = -1 if event.ShiftDown() else 1
             index = (self.notebook.GetSelection() + step) % self.notebook.GetPageCount()
@@ -4403,6 +4420,12 @@ class MainFrame(wx.Frame):
             reset_btn.Show(show_controls)
             eq_box.Show(reset_btn, show_controls)
 
+        cancel_btn = getattr(self, "eq_cancel_preset_button", None)
+        if cancel_btn is not None and eq_box is not None:
+            cancel_btn.Show(show_controls and is_editing)
+            eq_box.Show(cancel_btn, show_controls and is_editing)
+            cancel_btn.Enable(show_controls and is_editing)
+
         if preset_choice is not None:
             preset_choice.Enable(eq_enabled)
         for control in (
@@ -4416,6 +4439,7 @@ class MainFrame(wx.Frame):
             getattr(self, "eq_high", None),
             save_btn,
             reset_btn,
+            cancel_btn,
         ):
             if control is not None:
                 control.Enable(eq_enabled)
@@ -4635,6 +4659,44 @@ class MainFrame(wx.Frame):
 
         if getattr(self, "eq_preamp", None) is not None:
             self.eq_preamp.SetFocus()
+
+    def _on_eq_cancel_edit_clicked(self, _event: wx.Event) -> None:
+        name = getattr(self, "_editing_eq_preset", "")
+        if not name or name not in getattr(self, "_custom_eq_presets", {}):
+            self._editing_eq_preset = ""
+            self._update_eq_controls_enabled()
+            if getattr(self, "eq_preset_choice", None) is not None:
+                self._focus_control(self.eq_preset_choice)
+            return
+
+        # Volta os ganhos para os valores salvos da predefinição, sem
+        # salvar nada: o anti-chiado não faz parte da predefinição
+        # salva (é uma preferência à parte), por isso fica como está.
+        preamp, hp, low, clarity, mid, presence, high = (
+            self._custom_eq_presets[name]
+        )
+        self._setting_preset = True
+        try:
+            self.eq_highpass_checkbox.SetValue(hp)
+            self.eq_preamp.SetValue(int(round(preamp)))
+            self.eq_low.SetValue(int(round(low)))
+            self.eq_clarity.SetValue(int(round(clarity)))
+            self.eq_mid.SetValue(int(round(mid)))
+            self.eq_presence.SetValue(int(round(presence)))
+            self.eq_high.SetValue(int(round(high)))
+            self._update_eq_slider_labels()
+        finally:
+            self._setting_preset = False
+
+        self._editing_eq_preset = ""
+        self._update_eq_controls_enabled()
+        self._apply_pro_audio_settings()
+        self.SetStatusText(
+            f"Edição da predefinição '{name}' cancelada. "
+            "Nenhuma alteração foi salva."
+        )
+        if getattr(self, "eq_preset_choice", None) is not None:
+            self._focus_control(self.eq_preset_choice)
 
     def _on_eq_save_preset_clicked(self, _event: wx.Event) -> None:
         editing_name = getattr(self, "_editing_eq_preset", "")
