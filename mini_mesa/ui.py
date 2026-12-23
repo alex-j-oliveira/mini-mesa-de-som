@@ -4362,6 +4362,11 @@ class MainFrame(wx.Frame):
 
         save_btn = getattr(self, "eq_save_preset_button", None)
         if save_btn is not None and eq_box is not None:
+            save_btn.SetLabel(
+                "&Salvar alterações"
+                if show_controls and is_editing
+                else "&Salvar como predefinição..."
+            )
             save_btn.Show(show_controls)
             eq_box.Show(save_btn, show_controls)
             save_btn.Enable(show_controls)
@@ -4598,52 +4603,64 @@ class MainFrame(wx.Frame):
 
         self.SetStatusText(
             f"Editando a predefinição {name}. Altere os ganhos e toque em "
-            "Salvar como predefinição para guardar por cima do mesmo nome."
+            "Salvar alterações para guardar por cima do mesmo nome."
         )
 
         if getattr(self, "eq_preamp", None) is not None:
             self.eq_preamp.SetFocus()
 
     def _on_eq_save_preset_clicked(self, _event: wx.Event) -> None:
-        with wx.TextEntryDialog(
-            self,
-            "Digite um nome para a nova predefinição de equalização:",
-            "Salvar Predefinição de Equalização",
-            value=getattr(self, "_editing_eq_preset", ""),
-        ) as dlg:
-            if dlg.ShowModal() != wx.ID_OK:
-                return
-            name = dlg.GetValue().strip()
-
-        if not name:
-            wx.MessageBox(
-                "O nome da predefinição não pode ficar em branco.",
-                "Nome inválido",
-                wx.OK | wx.ICON_WARNING,
+        editing_name = getattr(self, "_editing_eq_preset", "")
+        if editing_name and editing_name in getattr(
+            self, "_custom_eq_presets", {}
+        ):
+            # Editando uma predefinição salva: guarda por cima do mesmo
+            # nome, sem pedir o nome de novo.
+            name = editing_name
+        else:
+            with wx.TextEntryDialog(
                 self,
-            )
-            return
+                "Digite um nome para a nova predefinição de equalização:",
+                "Salvar Predefinição de Equalização",
+                value=editing_name,
+            ) as dlg:
+                if dlg.ShowModal() != wx.ID_OK:
+                    return
+                name = dlg.GetValue().strip()
 
-        if name in _FACTORY_EQ_PRESETS or name == "Personalizado" or name in EQ_PRESETS:
-            wx.MessageBox(
-                f"O nome '{name}' é reservado pelo sistema e não pode ser sobrescrito. Escolha outro nome.",
-                "Nome reservado",
-                wx.OK | wx.ICON_WARNING,
-                self,
-            )
-            return
-
-        if name in self._custom_eq_presets:
-            if (
+            if not name:
                 wx.MessageBox(
-                    f"Já existe uma predefinição com o nome '{name}'. Deseja substituí-la?",
-                    "Confirmar substituição",
-                    wx.YES_NO | wx.ICON_QUESTION,
+                    "O nome da predefinição não pode ficar em branco.",
+                    "Nome inválido",
+                    wx.OK | wx.ICON_WARNING,
                     self,
                 )
-                != wx.YES
-            ):
                 return
+
+            if (
+                name in _FACTORY_EQ_PRESETS
+                or name == "Personalizado"
+                or name in EQ_PRESETS
+            ):
+                wx.MessageBox(
+                    f"O nome '{name}' é reservado pelo sistema e não pode ser sobrescrito. Escolha outro nome.",
+                    "Nome reservado",
+                    wx.OK | wx.ICON_WARNING,
+                    self,
+                )
+                return
+
+            if name in self._custom_eq_presets:
+                if (
+                    wx.MessageBox(
+                        f"Já existe uma predefinição com o nome '{name}'. Deseja substituí-la?",
+                        "Confirmar substituição",
+                        wx.YES_NO | wx.ICON_QUESTION,
+                        self,
+                    )
+                    != wx.YES
+                ):
+                    return
 
         hp = self.eq_highpass_checkbox.GetValue()
         preamp = float(self.eq_preamp.GetValue())
