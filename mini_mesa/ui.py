@@ -2838,10 +2838,10 @@ class MainFrame(wx.Frame):
                 ord("S"): self.output_choice,
                 ord("O"): self.monitor_checkbox,
                 ord("T"): self.monitor_choice,
-                ord("E"): self.reverb_checkbox,
-                ord("R"): self.reverb_level,
-                ord("D"): self.cleanup_checklist,
-                ord("P"): self.spatial_checkbox,
+                ord("E"): self.eq_edit_preset_button,
+                ord("R"): self.reverb_checkbox,
+                ord("D"): self.eq_delete_preset_button,
+                ord("P"): self.eq_preset_choice,
                 ord("X"): self.spatial_x,
                 ord("Y"): self.spatial_y,
                 ord("Z"): self.spatial_z,
@@ -2851,10 +2851,15 @@ class MainFrame(wx.Frame):
             control = shortcuts.get(key)
             if control is not None:
                 self._focus_control(control)
-                if isinstance(control, EffectToggleButton):
-                    control.Activate()
-                elif control is getattr(self, "cleanup_checklist", None) and self.cleanup_checklist.GetCount() > 0:
-                    self.cleanup_checklist.SetSelection(0)
+                if control.IsShown() and control.IsEnabled():
+                    if isinstance(control, EffectToggleButton):
+                        control.Activate()
+                    elif isinstance(control, wx.Button):
+                        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, control.GetId())
+                        event.SetEventObject(control)
+                        control.GetEventHandler().ProcessEvent(event)
+                    elif control is getattr(self, "cleanup_checklist", None) and self.cleanup_checklist.GetCount() > 0:
+                        self.cleanup_checklist.SetSelection(0)
                 return
             if key == ord("A"):
                 self._on_toggle(event)
