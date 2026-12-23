@@ -2290,18 +2290,8 @@ class MainFrame(wx.Frame):
         self.eq_preset_choice.Bind(wx.EVT_CHOICE, self._on_eq_preset_changed)
         self.eq_preset_choice.Bind(wx.EVT_KEY_UP, self._on_eq_preset_changed)
 
-        self.eq_delete_preset_button = wx.Button(
-            box_eq, label="&Excluir predefinição selecionada"
-        )
-        _set_button_accessible_name(
-            self.eq_delete_preset_button, "Excluir predefinição selecionada"
-        )
-        self.eq_delete_preset_button.Bind(
-            wx.EVT_BUTTON, self._on_eq_delete_preset_clicked
-        )
-
         self.eq_edit_preset_button = wx.Button(
-            box_eq, label="E&ditar predefinição selecionada"
+            box_eq, label="&Editar predefinição selecionada"
         )
 
         _set_button_accessible_name(
@@ -2310,6 +2300,16 @@ class MainFrame(wx.Frame):
 
         self.eq_edit_preset_button.Bind(
             wx.EVT_BUTTON, self._on_eq_edit_preset_clicked
+        )
+
+        self.eq_delete_preset_button = wx.Button(
+            box_eq, label="Excluir pre&definição selecionada"
+        )
+        _set_button_accessible_name(
+            self.eq_delete_preset_button, "Excluir predefinição selecionada"
+        )
+        self.eq_delete_preset_button.Bind(
+            wx.EVT_BUTTON, self._on_eq_delete_preset_clicked
         )
 
         def _build_slider_row(
@@ -2439,9 +2439,9 @@ class MainFrame(wx.Frame):
         eq_box.Add(self.eq_checkbox, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         eq_box.Add(self.eq_preset_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         eq_box.Add(self.eq_preset_choice, 0, wx.ALL | wx.EXPAND, 8)
-        eq_box.Add(self.eq_delete_preset_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-
         eq_box.Add(self.eq_edit_preset_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+
+        eq_box.Add(self.eq_delete_preset_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         eq_box.Add(self.eq_highpass_checkbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         eq_box.Add(self.eq_dehiss_checkbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         eq_box.Add(preamp_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 6)
