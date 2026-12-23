@@ -4014,9 +4014,15 @@ class MainFrame(wx.Frame):
 
     def _current_pro_audio_settings(self) -> ProAudioSettings:
         preset_name = self.eq_preset_choice.GetStringSelection()
-        if preset_name in EQ_PRESETS:
+        is_editing = bool(
+            preset_name
+            and preset_name == getattr(self, "_editing_eq_preset", "")
+        )
+        if not is_editing and preset_name in EQ_PRESETS:
             preamp, hp, low, clarity, mid, presence, high = EQ_PRESETS[preset_name]
-        elif preset_name in getattr(self, "_custom_eq_presets", {}):
+        elif not is_editing and preset_name in getattr(
+            self, "_custom_eq_presets", {}
+        ):
             preamp, hp, low, clarity, mid, presence, high = self._custom_eq_presets[
                 preset_name
             ]
