@@ -2850,10 +2850,24 @@ class MainFrame(wx.Frame):
             }
             control = shortcuts.get(key)
             if control is not None:
+                if key == ord("E") and not (control.IsShown() and control.IsEnabled()):
+                    # Editar escondido (nenhuma predefinição salva selecionada):
+                    # Alt+E volta para o Equalizador, sem ligar/desligar nada.
+                    eq_checkbox = getattr(self, "eq_checkbox", None)
+                    if eq_checkbox is not None:
+                        self._focus_control(eq_checkbox)
+                    return
                 self._focus_control(control)
                 if control.IsShown() and control.IsEnabled():
                     if isinstance(control, EffectToggleButton):
                         control.Activate()
+                    elif isinstance(control, wx.CheckBox):
+                        # Caixa comum (Ouvir retorno): liga/desliga como o Reverb.
+                        control.SetValue(not control.GetValue())
+                        event = wx.CommandEvent(wx.EVT_CHECKBOX.typeId, control.GetId())
+                        event.SetEventObject(control)
+                        event.SetInt(int(control.GetValue()))
+                        control.GetEventHandler().ProcessEvent(event)
                     elif isinstance(control, wx.Button):
                         event = wx.CommandEvent(wx.EVT_BUTTON.typeId, control.GetId())
                         event.SetEventObject(control)
