@@ -2266,14 +2266,14 @@ class MainFrame(wx.Frame):
         self.eq_checkbox.BindToggle(self._on_eq_enabled_toggled)
 
         self.eq_highpass_checkbox = EffectToggleButton(
-            box_eq, label="Filtro &passa-alta (80 Hz)"
+            box_eq, label="Filtro passa-a&lta (80 Hz)"
         )
         self.eq_highpass_checkbox.SetName("Filtro passa-alta (80 Hz)")
         self.eq_highpass_checkbox.SetValue(self.preferences.eq_highpass_enabled)
         self.eq_highpass_checkbox.BindToggle(self._on_eq_highpass_toggled)
 
         self.eq_dehiss_checkbox = EffectToggleButton(
-            box_eq, label="Anti-&chiado (12 kHz)"
+            box_eq, label="Anti-c&hiado (12 kHz)"
         )
         self.eq_dehiss_checkbox.SetName("Anti-chiado (12 kHz)")
         self.eq_dehiss_checkbox.SetValue(self.preferences.eq_dehiss_enabled)
@@ -2351,7 +2351,7 @@ class MainFrame(wx.Frame):
         self.box_preamp = preamp_box.GetStaticBox()
         eq_preamp_lbl, eq_preamp_row, self.eq_preamp, self.eq_preamp_val_label = _build_slider_row(
             self.box_preamp,
-            "&Pré-amplificação / Ganho do EQ:",
+            "Pré-ampl&ificação / Ganho do EQ:",
             "Pré-amplificação / Ganho do equalizador",
             self.preferences.eq_preamp_db,
         )
@@ -2377,7 +2377,7 @@ class MainFrame(wx.Frame):
         self.box_medios = medios_box.GetStaticBox()
         eq_clarity_lbl, eq_clarity_row, self.eq_clarity, self.eq_clarity_val_label = _build_slider_row(
             self.box_medios,
-            "&Clareza / Anti-Lata (450 Hz):",
+            "Clareza e &Nitidez / Anti-Lata (450 Hz):",
             "Clareza / Anti-Lata (450 Hz)",
             self.preferences.eq_clarity_db,
         )
@@ -2387,7 +2387,7 @@ class MainFrame(wx.Frame):
 
         eq_mid_lbl, eq_mid_row, self.eq_mid, self.eq_mid_val_label = _build_slider_row(
             self.box_medios,
-            "Pr&oximidade (1,5 kHz):",
+            "Proximidade (1,5 &kHz):",
             "Proximidade (1,5 kHz)",
             self.preferences.eq_mid_db,
         )
@@ -2397,7 +2397,7 @@ class MainFrame(wx.Frame):
 
         eq_presence_lbl, eq_presence_row, self.eq_presence, self.eq_presence_val_label = _build_slider_row(
             self.box_medios,
-            "Artic&ulação e Presença (3,2 kHz):",
+            "Articulação e Presença - &Qualidade (3,2 kHz):",
             "Articulação e Presença (3,2 kHz)",
             self.preferences.eq_presence_db,
         )
@@ -2419,7 +2419,7 @@ class MainFrame(wx.Frame):
         agudos_box.Add(eq_high_row, 0, wx.ALL | wx.EXPAND, 4)
 
         self.eq_reset_button = wx.Button(
-            box_eq, label="&Restaurar equalização plana (0 dB)"
+            box_eq, label="Restaurar equalização plana (0 dB)"
         )
         _set_button_accessible_name(
             self.eq_reset_button, "Restaurar equalização plana (0 dB)"
@@ -2427,7 +2427,7 @@ class MainFrame(wx.Frame):
         self.eq_reset_button.Bind(wx.EVT_BUTTON, self._on_eq_reset_clicked)
 
         self.eq_save_preset_button = wx.Button(
-            box_eq, label="&Salvar como predefinição..."
+            box_eq, label="Salvar como predefinição..."
         )
         _set_button_accessible_name(
             self.eq_save_preset_button, "Salvar equalização personalizada como predefinição"
@@ -2847,6 +2847,14 @@ class MainFrame(wx.Frame):
                 ord("Z"): self.spatial_z,
                 ord("U"): self.spatial_automatic,
                 ord("V"): self.spatial_speed,
+                ord("L"): self.eq_highpass_checkbox,
+                ord("H"): self.eq_dehiss_checkbox,
+                ord("I"): self.eq_preamp,
+                ord("G"): self.eq_low,
+                ord("N"): self.eq_clarity,
+                ord("K"): self.eq_mid,
+                ord("Q"): self.eq_presence,
+                ord("B"): self.eq_high,
             }
             control = shortcuts.get(key)
             if control is not None:
@@ -4382,9 +4390,9 @@ class MainFrame(wx.Frame):
         save_btn = getattr(self, "eq_save_preset_button", None)
         if save_btn is not None and eq_box is not None:
             save_btn.SetLabel(
-                "&Salvar alterações"
+                "Salvar alterações"
                 if show_controls and is_editing
-                else "&Salvar como predefinição..."
+                else "Salvar como predefinição..."
             )
             save_btn.Show(show_controls)
             eq_box.Show(save_btn, show_controls)
