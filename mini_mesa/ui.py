@@ -1825,6 +1825,8 @@ class MainFrame(wx.Frame):
         self._custom_eq_presets: dict[
             str, tuple[float, bool, float, float, float, float, float]
         ] = dict(self.preferences.custom_eq_presets)
+
+        self._editing_eq_preset: str = ""
         self._tray_icon: SystemTrayIcon | None = None
         self._last_focused_control: wx.Window | None = None
         self._minimize_generation = 0
@@ -2298,6 +2300,18 @@ class MainFrame(wx.Frame):
             wx.EVT_BUTTON, self._on_eq_delete_preset_clicked
         )
 
+        self.eq_edit_preset_button = wx.Button(
+            box_eq, label="E&ditar predefinição selecionada"
+        )
+
+        _set_button_accessible_name(
+            self.eq_edit_preset_button, "Editar predefinição selecionada"
+        )
+
+        self.eq_edit_preset_button.Bind(
+            wx.EVT_BUTTON, self._on_eq_edit_preset_clicked
+        )
+
         def _build_slider_row(
             parent_box: wx.Window,
             label_text: str,
@@ -2426,6 +2440,8 @@ class MainFrame(wx.Frame):
         eq_box.Add(self.eq_preset_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         eq_box.Add(self.eq_preset_choice, 0, wx.ALL | wx.EXPAND, 8)
         eq_box.Add(self.eq_delete_preset_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+
+        eq_box.Add(self.eq_edit_preset_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         eq_box.Add(self.eq_highpass_checkbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         eq_box.Add(self.eq_dehiss_checkbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         eq_box.Add(preamp_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 6)
@@ -4287,6 +4303,12 @@ class MainFrame(wx.Frame):
         is_custom = eq_enabled and (preset_name == "Personalizado")
         is_saved_custom = eq_enabled and (preset_name in getattr(self, "_custom_eq_presets", {}))
 
+        is_editing = is_saved_custom and (
+            preset_name == getattr(self, "_editing_eq_preset", "")
+        )
+
+        show_controls = is_custom or is_editing
+
         preset_label = getattr(self, "eq_preset_label", None)
         eq_box = getattr(self, "eq_box", None)
         if preset_label is not None and preset_choice is not None and eq_box is not None:
@@ -4301,15 +4323,24 @@ class MainFrame(wx.Frame):
             eq_box.Show(delete_btn, is_saved_custom)
             delete_btn.Enable(is_saved_custom)
 
+        edit_btn = getattr(self, "eq_edit_preset_button", None)
+
+        if edit_btn is not None and eq_box is not None:
+            edit_btn.Show(is_saved_custom)
+
+            eq_box.Show(edit_btn, is_saved_custom)
+
+            edit_btn.Enable(is_saved_custom)
+
         highpass_checkbox = getattr(self, "eq_highpass_checkbox", None)
         if highpass_checkbox is not None and eq_box is not None:
-            highpass_checkbox.Show(is_custom)
-            eq_box.Show(highpass_checkbox, is_custom)
+            highpass_checkbox.Show(show_controls)
+            eq_box.Show(highpass_checkbox, show_controls)
 
         dehiss_checkbox = getattr(self, "eq_dehiss_checkbox", None)
         if dehiss_checkbox is not None and eq_box is not None:
-            dehiss_checkbox.Show(is_custom)
-            eq_box.Show(dehiss_checkbox, is_custom)
+            dehiss_checkbox.Show(show_controls)
+            eq_box.Show(dehiss_checkbox, show_controls)
 
         for box_attr, sizer_attr in (
             ("box_preamp", "preamp_box"),
@@ -4320,19 +4351,19 @@ class MainFrame(wx.Frame):
             box = getattr(self, box_attr, None)
             sizer = getattr(self, sizer_attr, None)
             if box is not None and sizer is not None and eq_box is not None:
-                box.Show(is_custom)
-                eq_box.Show(sizer, is_custom, recursive=True)
+                box.Show(show_controls)
+                eq_box.Show(sizer, show_controls, recursive=True)
 
         save_btn = getattr(self, "eq_save_preset_button", None)
         if save_btn is not None and eq_box is not None:
-            save_btn.Show(is_custom)
-            eq_box.Show(save_btn, is_custom)
-            save_btn.Enable(is_custom)
+            save_btn.Show(show_controls)
+            eq_box.Show(save_btn, show_controls)
+            save_btn.Enable(show_controls)
 
         reset_btn = getattr(self, "eq_reset_button", None)
         if reset_btn is not None and eq_box is not None:
-            reset_btn.Show(is_custom)
-            eq_box.Show(reset_btn, is_custom)
+            reset_btn.Show(show_controls)
+            eq_box.Show(reset_btn, show_controls)
 
         if preset_choice is not None:
             preset_choice.Enable(eq_enabled)
@@ -4395,6 +4426,11 @@ class MainFrame(wx.Frame):
 
     def _on_eq_preset_changed(self, _event: wx.Event) -> None:
         preset_name = self.eq_preset_choice.GetStringSelection()
+
+        if getattr(self, "_editing_eq_preset", "") and preset_name != getattr(
+            self, "_editing_eq_preset", ""
+        ):
+            self._editing_eq_preset = ""
         if preset_name in EQ_PRESETS:
             preamp, hp, low, clarity, mid, presence, high = EQ_PRESETS[preset_name]
             self._setting_preset = True
@@ -4513,7 +4549,8 @@ class MainFrame(wx.Frame):
     def _on_eq_slider_changed(self, _slider: wx.Slider) -> None:
         self._update_eq_slider_labels()
         if not getattr(self, "_setting_preset", False):
-            self.eq_preset_choice.SetStringSelection("Personalizado")
+            if not getattr(self, "_editing_eq_preset", ""):
+                self.eq_preset_choice.SetStringSelection("Personalizado")
             self._update_eq_controls_enabled()
         self._apply_pro_audio_settings(save=False)
         if hasattr(self, "_eq_save_timer") and self._eq_save_timer is not None:
@@ -4521,6 +4558,8 @@ class MainFrame(wx.Frame):
         self._eq_save_timer = wx.CallLater(300, self._save_preferences)
 
     def _on_eq_reset_clicked(self, _event: wx.Event) -> None:
+        self._editing_eq_preset = ""
+
         self._setting_preset = True
         try:
             self.eq_highpass_checkbox.SetValue(False)
@@ -4541,11 +4580,30 @@ class MainFrame(wx.Frame):
             self.eq_preset_choice.SetFocus()
         self.SetStatusText("Equalização restaurada para o padrão plano (0 dB).")
 
+    def _on_eq_edit_preset_clicked(self, _event: wx.Event) -> None:
+        name = self.eq_preset_choice.GetStringSelection()
+
+        if not name or name not in getattr(self, "_custom_eq_presets", {}):
+            return
+
+        self._editing_eq_preset = name
+
+        self._update_eq_controls_enabled()
+
+        self.SetStatusText(
+            f"Editando a predefinição {name}. Altere os ganhos e toque em "
+            "Salvar como predefinição para guardar por cima do mesmo nome."
+        )
+
+        if getattr(self, "eq_preamp", None) is not None:
+            self.eq_preamp.SetFocus()
+
     def _on_eq_save_preset_clicked(self, _event: wx.Event) -> None:
         with wx.TextEntryDialog(
             self,
             "Digite um nome para a nova predefinição de equalização:",
             "Salvar Predefinição de Equalização",
+            value=getattr(self, "_editing_eq_preset", ""),
         ) as dlg:
             if dlg.ShowModal() != wx.ID_OK:
                 return
@@ -4595,6 +4653,11 @@ class MainFrame(wx.Frame):
         self._apply_pro_audio_settings()
         self._save_preferences()
         self.SetStatusText(f"Predefinição de equalização '{name}' salva com sucesso.")
+
+        self._editing_eq_preset = ""
+
+        self._update_eq_controls_enabled()
+
         if getattr(self, "eq_preset_choice", None) is not None:
             self.eq_preset_choice.SetFocus()
 
