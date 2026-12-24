@@ -1078,7 +1078,7 @@ class RecordingPanel(wx.ScrolledWindow):
         box_settings = wx.StaticBoxSizer(wx.VERTICAL, self, "Configurações de gravação")
         box_panel = box_settings.GetStaticBox()
 
-        box_settings.Add(wx.StaticText(box_panel, label="&Formato de áudio:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        box_settings.Add(wx.StaticText(box_panel, label="Formato de áudio:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.format_choice = wx.Choice(box_panel, choices=[
             "MP3 (*.mp3)",
             "WAV (*.wav)",
@@ -1090,7 +1090,7 @@ class RecordingPanel(wx.ScrolledWindow):
         self.format_choice.Bind(wx.EVT_CHOICE, self._on_settings_changed)
         box_settings.Add(self.format_choice, 0, wx.ALL | wx.EXPAND, 8)
 
-        box_settings.Add(wx.StaticText(box_panel, label="&Qualidade / Taxa de bits (para MP3 e OGG):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        box_settings.Add(wx.StaticText(box_panel, label="Qualidade / Taxa de bits (para MP3 e OGG):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.bitrate_choice = wx.Choice(box_panel, choices=[
             "128 kbps",
             "160 kbps",
@@ -1104,7 +1104,7 @@ class RecordingPanel(wx.ScrolledWindow):
         self.bitrate_choice.Bind(wx.EVT_CHOICE, self._on_settings_changed)
         box_settings.Add(self.bitrate_choice, 0, wx.ALL | wx.EXPAND, 8)
 
-        box_settings.Add(wx.StaticText(box_panel, label="&Modo de captura de áudio:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        box_settings.Add(wx.StaticText(box_panel, label="Modo de captura de áudio:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.mode_choice = wx.Choice(box_panel, choices=[
             "Ambos (Voz + Programas transmitidos)",
             "Apenas a sua voz (com todos os efeitos)",
@@ -1116,13 +1116,13 @@ class RecordingPanel(wx.ScrolledWindow):
         self.mode_choice.Bind(wx.EVT_CHOICE, self._on_settings_changed)
         box_settings.Add(self.mode_choice, 0, wx.ALL | wx.EXPAND, 8)
 
-        box_settings.Add(wx.StaticText(box_panel, label="&Nome do arquivo (opcional; deixe em branco para automático com data e hora):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        box_settings.Add(wx.StaticText(box_panel, label="Nome do arquivo (opcional; deixe em branco para automático com data e hora):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.filename_ctrl = wx.TextCtrl(box_panel, value=frame.preferences.recording_custom_filename)
         _set_control_accessible_name(self.filename_ctrl, "Nome do arquivo para gravação")
         self.filename_ctrl.Bind(wx.EVT_TEXT, self._on_settings_changed)
         box_settings.Add(self.filename_ctrl, 0, wx.ALL | wx.EXPAND, 8)
 
-        box_settings.Add(wx.StaticText(box_panel, label="&Pasta de destino das gravações:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        box_settings.Add(wx.StaticText(box_panel, label="Pasta de destino das gravações:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         folder_sizer = wx.BoxSizer(wx.HORIZONTAL)
         initial_folder = frame.preferences.recording_folder or str(default_recordings_directory())
         self.folder_ctrl = wx.TextCtrl(box_panel, value=initial_folder)
@@ -1130,7 +1130,7 @@ class RecordingPanel(wx.ScrolledWindow):
         self.folder_ctrl.Bind(wx.EVT_TEXT, self._on_settings_changed)
         folder_sizer.Add(self.folder_ctrl, 1, wx.RIGHT | wx.EXPAND, 6)
 
-        self.browse_folder_button = wx.Button(box_panel, label="&Procurar pasta...")
+        self.browse_folder_button = wx.Button(box_panel, label="Procurar pasta...")
         _set_button_accessible_name(self.browse_folder_button, "Procurar pasta de gravação")
         self.browse_folder_button.Bind(wx.EVT_BUTTON, self._on_browse_folder)
         folder_sizer.Add(self.browse_folder_button, 0)
@@ -1141,7 +1141,7 @@ class RecordingPanel(wx.ScrolledWindow):
         box_action = wx.StaticBoxSizer(wx.VERTICAL, self, "Gravação ao vivo")
         action_panel = box_action.GetStaticBox()
 
-        self.record_button = wx.Button(action_panel, label="&Iniciar gravação (F8)")
+        self.record_button = wx.Button(action_panel, label="Iniciar gravação (F8)")
         _set_button_accessible_name(self.record_button, "Iniciar gravação de áudio")
         self.record_button.Bind(wx.EVT_BUTTON, self._on_toggle_record)
         box_action.Add(self.record_button, 0, wx.ALL | wx.EXPAND, 8)
@@ -1214,7 +1214,7 @@ class RecordingPanel(wx.ScrolledWindow):
             try:
                 path, duration = self._frame.engine.stop_recording()
                 self.timer.Stop()
-                self.record_button.SetLabel("&Iniciar gravação (F8)")
+                self.record_button.SetLabel("Iniciar gravação (F8)")
                 _set_button_accessible_name(self.record_button, "Iniciar gravação de áudio")
                 mins = int(duration // 60)
                 secs = int(duration % 60)
@@ -1233,7 +1233,7 @@ class RecordingPanel(wx.ScrolledWindow):
             try:
                 path = self._frame.engine.start_recording(settings)
                 self.timer.Start(1000)
-                self.record_button.SetLabel("&Parar gravação (F8)")
+                self.record_button.SetLabel("Parar gravação (F8)")
                 _set_button_accessible_name(self.record_button, "Parar gravação de áudio")
                 msg = f"Gravando ({path.name})..."
                 self.record_status.SetValue(msg)
