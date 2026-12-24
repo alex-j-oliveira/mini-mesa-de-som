@@ -2005,7 +2005,7 @@ class MainFrame(wx.Frame):
         self.reverb_checkbox.SetName("Reverb")
         self.reverb_checkbox.SetValue(self.preferences.reverb_enabled)
         self.reverb_checkbox.BindToggle(self._on_settings_changed)
-        level_label = wx.StaticText(box_effect, label="Nível de &reverb (0 a 100):")
+        level_label = wx.StaticText(box_effect, label="Nível de reverb (0 a 100):")
         self.reverb_level_label = level_label
         self.reverb_level = wx.Slider(
             box_effect,
@@ -2015,7 +2015,7 @@ class MainFrame(wx.Frame):
             style=wx.SL_HORIZONTAL | wx.SL_LABELS,
         )
         self._reverb_level_accessible = _set_slider_accessible_name(
-            self.reverb_level, "Nível de reverb"
+            self.reverb_level, "Nível de reverb, Ctrl+Shift+N"
         )
         self.reverb_level.Enable(self.preferences.reverb_enabled)
         self.reverb_level.Bind(wx.EVT_SLIDER, self._on_settings_changed)
@@ -2032,25 +2032,25 @@ class MainFrame(wx.Frame):
         self.voice_box = voice_box
         box_voice = voice_box.GetStaticBox()
         self.voice_checkbox = EffectToggleButton(
-            box_voice, label="&Modificador de voz"
+            box_voice, label="Modificador de voz"
         )
-        self.voice_checkbox.SetName("Modificador de voz")
+        self.voice_checkbox.SetName("Modificador de voz, Ctrl+Shift+M")
         self.voice_checkbox.SetValue(self.preferences.voice_enabled)
         self.voice_checkbox.BindToggle(self._on_voice_changed)
 
-        voice_preset_label = wx.StaticText(box_voice, label="P&reset de voz:")
+        voice_preset_label = wx.StaticText(box_voice, label="Preset de voz:")
         self.voice_preset_choice = wx.Choice(
             box_voice,
             choices=[label for _value, label, _pitch in _VOICE_PRESETS],
         )
         _set_choice_accessible_name(
-            self.voice_preset_choice, "Preset de modulação de voz"
+            self.voice_preset_choice, "Preset de modulação de voz, Ctrl+Shift+P"
         )
         self.voice_preset_choice.Enable(self.preferences.voice_enabled)
         self.voice_preset_choice.Bind(wx.EVT_CHOICE, self._on_voice_preset_selected)
 
         voice_pitch_label = wx.StaticText(
-            box_voice, label="Ajuste de &tom em semitons (-12 a +12):"
+            box_voice, label="Ajuste de tom em semitons (-12 a +12):"
         )
         self.voice_pitch_label = voice_pitch_label
         self.voice_pitch = wx.Slider(
@@ -2061,16 +2061,16 @@ class MainFrame(wx.Frame):
             style=wx.SL_HORIZONTAL | wx.SL_LABELS,
         )
         self._voice_pitch_accessible = _set_slider_accessible_name(
-            self.voice_pitch, "Ajuste de tom da voz em semitons"
+            self.voice_pitch, "Ajuste de tom da voz em semitons, Ctrl+Shift+T"
         )
         self.voice_pitch.Enable(self.preferences.voice_enabled)
         self.voice_pitch.Bind(wx.EVT_SLIDER, self._on_voice_changed)
 
         self.voice_compatibility = EffectToggleButton(
             box_voice,
-            label="Modo de &compatibilidade",
+            label="Modo de compatibilidade",
         )
-        self.voice_compatibility.SetName("Modo de compatibilidade")
+        self.voice_compatibility.SetName("Modo de compatibilidade, Ctrl+Shift+C")
         self.voice_compatibility.SetValue(self.preferences.voice_compatibility_mode)
         self.voice_compatibility.Enable(self.preferences.voice_enabled)
         self.voice_compatibility.BindToggle(self._on_voice_changed)
@@ -2103,13 +2103,13 @@ class MainFrame(wx.Frame):
         )
         self.creative_box = creative_box
         box_creative = creative_box.GetStaticBox()
-        creative_label = wx.StaticText(box_creative, label="Es&tilo de voz especial:")
+        creative_label = wx.StaticText(box_creative, label="Estilo de voz especial:")
         self.creative_choice = wx.Choice(
             box_creative,
             choices=[label for _value, label in _STYLE_PRESETS],
         )
         _set_choice_accessible_name(
-            self.creative_choice, "Estilo de voz especial"
+            self.creative_choice, "Estilo de voz especial, Ctrl+Shift+I"
         )
         self.creative_choice.SetSelection(
             next(
@@ -2120,11 +2120,11 @@ class MainFrame(wx.Frame):
         self.creative_choice.Bind(wx.EVT_CHOICE, self._on_creative_choice_changed)
         self.creative_choice.Bind(wx.EVT_KEY_UP, self._on_creative_choice_key_up)
 
-        modulation_label = wx.StaticText(box_creative, label="&Modulação:")
+        modulation_label = wx.StaticText(box_creative, label="Modulação:")
         self.modulation_choice = wx.Choice(
             box_creative, choices=[label for _value, label in _MODULATIONS]
         )
-        _set_choice_accessible_name(self.modulation_choice, "Modulação")
+        _set_choice_accessible_name(self.modulation_choice, "Modulação, Ctrl+Shift+U")
         self.modulation_choice.SetSelection(
             next(
                 (i for i, item in enumerate(_MODULATIONS) if item[0] == self.preferences.modulation_effect),
@@ -2134,11 +2134,11 @@ class MainFrame(wx.Frame):
         self.modulation_choice.Bind(wx.EVT_CHOICE, self._on_creative_choice_changed)
         self.modulation_choice.Bind(wx.EVT_KEY_UP, self._on_creative_choice_key_up)
 
-        ambience_label = wx.StaticText(box_creative, label="&Ambiente:")
+        ambience_label = wx.StaticText(box_creative, label="Ambiente:")
         self.ambience_choice = wx.Choice(
             box_creative, choices=[label for _value, label in _AMBIENCES]
         )
-        _set_choice_accessible_name(self.ambience_choice, "Ambiente")
+        _set_choice_accessible_name(self.ambience_choice, "Ambiente, Ctrl+Shift+B")
         self.ambience_choice.SetSelection(
             next(
                 (i for i, item in enumerate(_AMBIENCES) if item[0] == self.preferences.ambience_preset),
@@ -2149,7 +2149,7 @@ class MainFrame(wx.Frame):
         self.ambience_choice.Bind(wx.EVT_KEY_UP, self._on_creative_choice_key_up)
 
         style_intensity_label = wx.StaticText(
-            box_creative, label="Intensidade do e&stilo:"
+            box_creative, label="Intensidade do estilo:"
         )
         self.style_intensity_label = style_intensity_label
         self.style_intensity = wx.Slider(
@@ -2161,11 +2161,11 @@ class MainFrame(wx.Frame):
             name="Intensidade do estilo de voz especial",
         )
         self._style_intensity_accessible = _set_slider_accessible_name(
-            self.style_intensity, "Intensidade do estilo de voz especial"
+            self.style_intensity, "Intensidade do estilo de voz especial, Ctrl+Shift+S"
         )
         self.style_intensity.Bind(wx.EVT_SLIDER, self._on_creative_changed)
         modulation_intensity_label = wx.StaticText(
-            box_creative, label="Intensidade da mod&ulação:"
+            box_creative, label="Intensidade da modulação:"
         )
         self.modulation_intensity_label = modulation_intensity_label
         self.modulation_intensity = wx.Slider(
@@ -2177,11 +2177,11 @@ class MainFrame(wx.Frame):
             name="Intensidade da modulação da voz",
         )
         self._modulation_intensity_accessible = _set_slider_accessible_name(
-            self.modulation_intensity, "Intensidade da modulação da voz"
+            self.modulation_intensity, "Intensidade da modulação da voz, Ctrl+Shift+D"
         )
         self.modulation_intensity.Bind(wx.EVT_SLIDER, self._on_creative_changed)
         ambience_intensity_label = wx.StaticText(
-            box_creative, label="Intensidade do amb&iente:"
+            box_creative, label="Intensidade do ambiente:"
         )
         self.ambience_intensity_label = ambience_intensity_label
         self.ambience_intensity = wx.Slider(
@@ -2193,24 +2193,24 @@ class MainFrame(wx.Frame):
             name="Intensidade do ambiente da voz",
         )
         self._ambience_intensity_accessible = _set_slider_accessible_name(
-            self.ambience_intensity, "Intensidade do ambiente da voz"
+            self.ambience_intensity, "Intensidade do ambiente da voz, Ctrl+Shift+A"
         )
         self.ambience_intensity.Bind(wx.EVT_SLIDER, self._on_creative_changed)
         self.roger_beep_checkbox = EffectToggleButton(
-            box_creative, label="&Roger beep"
+            box_creative, label="Roger beep"
         )
-        self.roger_beep_checkbox.SetName("Roger beep")
+        self.roger_beep_checkbox.SetName("Roger beep, Ctrl+Shift+R")
         self.roger_beep_checkbox.SetValue(self.preferences.roger_beep_enabled)
         self.roger_beep_checkbox.BindToggle(self._on_creative_changed)
 
         self.delay_checkbox = EffectToggleButton(
-            box_creative, label="&Eco / Delay"
+            box_creative, label="Eco / Delay"
         )
-        self.delay_checkbox.SetName("Eco / Delay")
+        self.delay_checkbox.SetName("Eco / Delay, Ctrl+Shift+O")
         self.delay_checkbox.SetValue(self.preferences.delay_enabled)
         self.delay_checkbox.BindToggle(self._on_creative_changed)
 
-        delay_label = wx.StaticText(box_creative, label="Nível de &eco (0 a 100):")
+        delay_label = wx.StaticText(box_creative, label="Nível de eco (0 a 100):")
         self.delay_level_label = delay_label
         self.delay_level = wx.Slider(
             box_creative,
@@ -2220,7 +2220,7 @@ class MainFrame(wx.Frame):
             style=wx.SL_HORIZONTAL | wx.SL_LABELS,
         )
         self._delay_level_accessible = _set_slider_accessible_name(
-            self.delay_level, "Nível de eco"
+            self.delay_level, "Nível de eco, Ctrl+Shift+L"
         )
         self.delay_level.Enable(self.preferences.delay_enabled)
         self.delay_level.Bind(wx.EVT_SLIDER, self._on_creative_changed)
@@ -2848,6 +2848,48 @@ class MainFrame(wx.Frame):
             index = (self.notebook.GetSelection() + step) % self.notebook.GetPageCount()
             self.notebook.SetSelection(index)
             self.notebook.SetFocus()
+            return
+        if event.ControlDown() and event.ShiftDown() and not event.AltDown():
+            # Ctrl+Shift: atalhos dos controles repetidos da guia Voz e
+            # efeitos. A letra e a mesma do oficial, so muda o Alt para
+            # Ctrl+Shift, e o Alt continua sendo o controle principal.
+            # Ctrl+Shift+E (Painel de efeitos) e Ctrl+Shift+0 (Parar
+            # todos) nao estao neste mapa e caem no Skip() abaixo.
+            if key == wx.WXK_TAB:
+                event.Skip()
+                return
+            focused = wx.Window.FindFocus()
+            if focused is not None and isinstance(
+                focused, (wx.TextCtrl, wx.ComboBox)
+            ):
+                # Nao roubar copiar/colar/selecionar de um campo de texto.
+                event.Skip()
+                return
+            ctrl_shift = {
+                ord("M"): self.voice_checkbox,
+                ord("N"): self.reverb_level,
+                ord("P"): self.voice_preset_choice,
+                ord("T"): self.voice_pitch,
+                ord("C"): self.voice_compatibility,
+                ord("I"): self.creative_choice,
+                ord("U"): self.modulation_choice,
+                ord("B"): self.ambience_choice,
+                ord("S"): self.style_intensity,
+                ord("D"): self.modulation_intensity,
+                ord("A"): self.ambience_intensity,
+                ord("R"): self.roger_beep_checkbox,
+                ord("O"): self.delay_checkbox,
+                ord("L"): self.delay_level,
+            }
+            control = ctrl_shift.get(key)
+            if control is not None:
+                self._focus_control(control)
+                if control.IsShown() and control.IsEnabled():
+                    if isinstance(control, EffectToggleButton):
+                        control.Activate()
+                    # Deslizantes e caixas de escolha: so focar.
+                return
+            event.Skip()
             return
         if event.AltDown() and not event.ControlDown() and not event.ShiftDown():
             shortcuts = {
