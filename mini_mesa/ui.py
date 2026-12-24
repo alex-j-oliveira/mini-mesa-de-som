@@ -1078,19 +1078,19 @@ class RecordingPanel(wx.ScrolledWindow):
         box_settings = wx.StaticBoxSizer(wx.VERTICAL, self, "Configurações de gravação")
         box_panel = box_settings.GetStaticBox()
 
-        box_settings.Add(wx.StaticText(box_panel, label="Formato de áudio:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        box_settings.Add(wx.StaticText(box_panel, label="Formato de áudio (Ctrl+Shift+F):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.format_choice = wx.Choice(box_panel, choices=[
             "MP3 (*.mp3)",
             "WAV (*.wav)",
             "OGG Vorbis (*.ogg)",
         ])
-        _set_choice_accessible_name(self.format_choice, "Formato do arquivo de áudio")
+        _set_choice_accessible_name(self.format_choice, "Formato do arquivo de áudio (Ctrl+Shift+F)")
         fmt_index = {"mp3": 0, "wav": 1, "ogg": 2}.get(frame.preferences.recording_format, 0)
         self.format_choice.SetSelection(fmt_index)
         self.format_choice.Bind(wx.EVT_CHOICE, self._on_settings_changed)
         box_settings.Add(self.format_choice, 0, wx.ALL | wx.EXPAND, 8)
 
-        box_settings.Add(wx.StaticText(box_panel, label="Qualidade / Taxa de bits (para MP3 e OGG):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        box_settings.Add(wx.StaticText(box_panel, label="Qualidade / Taxa de bits (para MP3 e OGG) (Ctrl+Shift+Q):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.bitrate_choice = wx.Choice(box_panel, choices=[
             "128 kbps",
             "160 kbps",
@@ -1098,40 +1098,40 @@ class RecordingPanel(wx.ScrolledWindow):
             "256 kbps",
             "320 kbps (Máxima)",
         ])
-        _set_choice_accessible_name(self.bitrate_choice, "Qualidade e taxa de bits")
+        _set_choice_accessible_name(self.bitrate_choice, "Qualidade e taxa de bits (Ctrl+Shift+Q)")
         bitrate_index = {128: 0, 160: 1, 192: 2, 256: 3, 320: 4}.get(frame.preferences.recording_bitrate_kbps, 2)
         self.bitrate_choice.SetSelection(bitrate_index)
         self.bitrate_choice.Bind(wx.EVT_CHOICE, self._on_settings_changed)
         box_settings.Add(self.bitrate_choice, 0, wx.ALL | wx.EXPAND, 8)
 
-        box_settings.Add(wx.StaticText(box_panel, label="Modo de captura de áudio:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        box_settings.Add(wx.StaticText(box_panel, label="Modo de captura de áudio (Ctrl+Shift+M):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.mode_choice = wx.Choice(box_panel, choices=[
             "Ambos (Voz + Programas transmitidos)",
             "Apenas a sua voz (com todos os efeitos)",
             "Apenas os programas transmitidos",
         ])
-        _set_choice_accessible_name(self.mode_choice, "Modo de captura de áudio")
+        _set_choice_accessible_name(self.mode_choice, "Modo de captura de áudio (Ctrl+Shift+M)")
         mode_index = {"both": 0, "voice": 1, "processes": 2}.get(frame.preferences.recording_mode, 0)
         self.mode_choice.SetSelection(mode_index)
         self.mode_choice.Bind(wx.EVT_CHOICE, self._on_settings_changed)
         box_settings.Add(self.mode_choice, 0, wx.ALL | wx.EXPAND, 8)
 
-        box_settings.Add(wx.StaticText(box_panel, label="Nome do arquivo (opcional; deixe em branco para automático com data e hora):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        box_settings.Add(wx.StaticText(box_panel, label="Nome do arquivo (Ctrl+Shift+N) (opcional; deixe em branco para automático com data e hora):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.filename_ctrl = wx.TextCtrl(box_panel, value=frame.preferences.recording_custom_filename)
-        _set_control_accessible_name(self.filename_ctrl, "Nome do arquivo para gravação")
+        _set_control_accessible_name(self.filename_ctrl, "Nome do arquivo para gravação (Ctrl+Shift+N)")
         self.filename_ctrl.Bind(wx.EVT_TEXT, self._on_settings_changed)
         box_settings.Add(self.filename_ctrl, 0, wx.ALL | wx.EXPAND, 8)
 
-        box_settings.Add(wx.StaticText(box_panel, label="Pasta de destino das gravações:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        box_settings.Add(wx.StaticText(box_panel, label="Pasta de destino das gravações (Ctrl+Shift+P):"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         folder_sizer = wx.BoxSizer(wx.HORIZONTAL)
         initial_folder = frame.preferences.recording_folder or str(default_recordings_directory())
         self.folder_ctrl = wx.TextCtrl(box_panel, value=initial_folder)
-        _set_control_accessible_name(self.folder_ctrl, "Pasta de destino das gravações")
+        _set_control_accessible_name(self.folder_ctrl, "Pasta de destino das gravações (Ctrl+Shift+P)")
         self.folder_ctrl.Bind(wx.EVT_TEXT, self._on_settings_changed)
         folder_sizer.Add(self.folder_ctrl, 1, wx.RIGHT | wx.EXPAND, 6)
 
-        self.browse_folder_button = wx.Button(box_panel, label="Procurar pasta...")
-        _set_button_accessible_name(self.browse_folder_button, "Procurar pasta de gravação")
+        self.browse_folder_button = wx.Button(box_panel, label="Procurar pasta... (Ctrl+Shift+R)")
+        _set_button_accessible_name(self.browse_folder_button, "Procurar pasta de gravação (Ctrl+Shift+R)")
         self.browse_folder_button.Bind(wx.EVT_BUTTON, self._on_browse_folder)
         folder_sizer.Add(self.browse_folder_button, 0)
         box_settings.Add(folder_sizer, 0, wx.ALL | wx.EXPAND, 8)
@@ -1141,8 +1141,8 @@ class RecordingPanel(wx.ScrolledWindow):
         box_action = wx.StaticBoxSizer(wx.VERTICAL, self, "Gravação ao vivo")
         action_panel = box_action.GetStaticBox()
 
-        self.record_button = wx.Button(action_panel, label="Iniciar gravação (F8)")
-        _set_button_accessible_name(self.record_button, "Iniciar gravação de áudio")
+        self.record_button = wx.Button(action_panel, label="Iniciar gravação (F8, Ctrl+Shift+I)")
+        _set_button_accessible_name(self.record_button, "Iniciar gravação de áudio (Ctrl+Shift+I)")
         self.record_button.Bind(wx.EVT_BUTTON, self._on_toggle_record)
         box_action.Add(self.record_button, 0, wx.ALL | wx.EXPAND, 8)
 
@@ -1214,8 +1214,8 @@ class RecordingPanel(wx.ScrolledWindow):
             try:
                 path, duration = self._frame.engine.stop_recording()
                 self.timer.Stop()
-                self.record_button.SetLabel("Iniciar gravação (F8)")
-                _set_button_accessible_name(self.record_button, "Iniciar gravação de áudio")
+                self.record_button.SetLabel("Iniciar gravação (F8, Ctrl+Shift+I)")
+                _set_button_accessible_name(self.record_button, "Iniciar gravação de áudio (Ctrl+Shift+I)")
                 mins = int(duration // 60)
                 secs = int(duration % 60)
                 msg = f"Gravação salva ({mins:02d}:{secs:02d}): {path.name}"
@@ -1233,8 +1233,8 @@ class RecordingPanel(wx.ScrolledWindow):
             try:
                 path = self._frame.engine.start_recording(settings)
                 self.timer.Start(1000)
-                self.record_button.SetLabel("Parar gravação (F8)")
-                _set_button_accessible_name(self.record_button, "Parar gravação de áudio")
+                self.record_button.SetLabel("Parar gravação (F8, Ctrl+Shift+I)")
+                _set_button_accessible_name(self.record_button, "Parar gravação de áudio (Ctrl+Shift+I)")
                 msg = f"Gravando ({path.name})..."
                 self.record_status.SetValue(msg)
                 self.record_status.SetName(f"Estado da gravação: {msg}")
@@ -2875,6 +2875,30 @@ class MainFrame(wx.Frame):
                 # Nao roubar copiar/colar/selecionar de um campo de texto.
                 event.Skip()
                 return
+            recording = getattr(self, "recording_panel", None)
+            if recording is not None and self.notebook.GetCurrentPage() is recording:
+                # Na guia Gravacao, Ctrl+Shift usa a letra da Gravacao.
+                # M, N, P, I e R ja existem no mapa global abaixo
+                # (Modificador, Nivel de reverb, Preset de voz, Estilo
+                # e Roger beep), entao, sem essa checagem da guia, o
+                # atalho seria roubado, como acontecia com o Alt.
+                # F e Q sao livres e tambem estao no mapa global.
+                recording_ctrl_shift = {
+                    ord("F"): recording.format_choice,
+                    ord("Q"): recording.bitrate_choice,
+                    ord("M"): recording.mode_choice,
+                    ord("N"): recording.filename_ctrl,
+                    ord("P"): recording.folder_ctrl,
+                    ord("R"): recording.browse_folder_button,
+                    ord("I"): recording.record_button,
+                }
+                control = recording_ctrl_shift.get(key)
+                if control is not None:
+                    # So focar, sem ativar: Ctrl+Shift+I nao pode
+                    # comecar/parar uma gravacao sem querer, e o
+                    # botao Procurar so abre o dialogo com Espaco.
+                    self._focus_control(control)
+                    return
             ctrl_shift = {
                 ord("M"): self.voice_checkbox,
                 ord("N"): self.reverb_level,
@@ -2891,6 +2915,11 @@ class MainFrame(wx.Frame):
                 ord("O"): self.delay_checkbox,
                 ord("L"): self.delay_level,
             }
+            if recording is not None:
+                # F e Q nao colidem com nada no mapa global, entao
+                # funcionam de qualquer guia, como os outros atalhos.
+                ctrl_shift[ord("F")] = recording.format_choice
+                ctrl_shift[ord("Q")] = recording.bitrate_choice
             control = ctrl_shift.get(key)
             if control is not None:
                 self._focus_control(control)
