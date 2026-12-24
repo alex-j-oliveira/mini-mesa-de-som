@@ -1843,7 +1843,7 @@ class MainFrame(wx.Frame):
         self.notebook.SetMinSize((1, 1))
         pages = []
         page_sizers = []
-        for title in ("Dispositivos", "Voz e efeitos", "Limpeza da voz", "Áudio 3D"):
+        for title in ("Dispositivos (Ctrl+D)", "Voz e efeitos (Ctrl+V)", "Limpeza da voz (Ctrl+L)", "Áudio 3D (Ctrl+A)"):
             page = wx.ScrolledWindow(
                 self.notebook, style=wx.VSCROLL | wx.TAB_TRAVERSAL
             )
@@ -2631,9 +2631,9 @@ class MainFrame(wx.Frame):
         spatial_root.Add(spatial, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 12)
 
         self.soundboard_panel = SoundboardPanel(self.notebook, self)
-        self.notebook.AddPage(self.soundboard_panel, "Painel de efeitos")
+        self.notebook.AddPage(self.soundboard_panel, "Painel de efeitos (Ctrl+E)")
         self.recording_panel = RecordingPanel(self.notebook, self)
-        self.notebook.AddPage(self.recording_panel, "Gravar")
+        self.notebook.AddPage(self.recording_panel, "Gravar (Ctrl+G)")
         for page in pages:
             page.FitInside()
         root.Add(self.notebook, 1, wx.ALL | wx.EXPAND, 8)
