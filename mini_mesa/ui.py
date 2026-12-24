@@ -2038,7 +2038,7 @@ class MainFrame(wx.Frame):
         self.voice_checkbox.SetValue(self.preferences.voice_enabled)
         self.voice_checkbox.BindToggle(self._on_voice_changed)
 
-        voice_preset_label = wx.StaticText(box_voice, label="Preset de voz:")
+        voice_preset_label = wx.StaticText(box_voice, label="Preset de voz (Ctrl+Shift+P):")
         self.voice_preset_choice = wx.Choice(
             box_voice,
             choices=[label for _value, label, _pitch in _VOICE_PRESETS],
@@ -2103,7 +2103,7 @@ class MainFrame(wx.Frame):
         )
         self.creative_box = creative_box
         box_creative = creative_box.GetStaticBox()
-        creative_label = wx.StaticText(box_creative, label="Estilo de voz especial:")
+        creative_label = wx.StaticText(box_creative, label="Estilo de voz especial (Ctrl+Shift+I):")
         self.creative_choice = wx.Choice(
             box_creative,
             choices=[label for _value, label in _STYLE_PRESETS],
@@ -2120,7 +2120,7 @@ class MainFrame(wx.Frame):
         self.creative_choice.Bind(wx.EVT_CHOICE, self._on_creative_choice_changed)
         self.creative_choice.Bind(wx.EVT_KEY_UP, self._on_creative_choice_key_up)
 
-        modulation_label = wx.StaticText(box_creative, label="Modulação:")
+        modulation_label = wx.StaticText(box_creative, label="Modulação (Ctrl+Shift+U):")
         self.modulation_choice = wx.Choice(
             box_creative, choices=[label for _value, label in _MODULATIONS]
         )
@@ -2134,7 +2134,7 @@ class MainFrame(wx.Frame):
         self.modulation_choice.Bind(wx.EVT_CHOICE, self._on_creative_choice_changed)
         self.modulation_choice.Bind(wx.EVT_KEY_UP, self._on_creative_choice_key_up)
 
-        ambience_label = wx.StaticText(box_creative, label="Ambiente:")
+        ambience_label = wx.StaticText(box_creative, label="Ambiente (Ctrl+Shift+B):")
         self.ambience_choice = wx.Choice(
             box_creative, choices=[label for _value, label in _AMBIENCES]
         )
