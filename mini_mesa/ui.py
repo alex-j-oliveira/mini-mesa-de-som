@@ -2555,7 +2555,7 @@ class MainFrame(wx.Frame):
         spatial = wx.StaticBoxSizer(wx.VERTICAL, spatial_page, "Áudio espacial binaural")
         box_spatial = spatial.GetStaticBox()
         self.spatial_checkbox = EffectToggleButton(
-            box_spatial, label="Áudio &3D"
+            box_spatial, label="Áudio 3D"
         )
         self.spatial_checkbox.SetName("Áudio 3D")
         self.spatial_checkbox.SetValue(self.preferences.spatial_enabled)
@@ -2836,6 +2836,20 @@ class MainFrame(wx.Frame):
 
     def _on_navigation_key(self, event: wx.KeyEvent) -> None:
         key = event.GetKeyCode()
+        # Atalhos que só focam a caixa, sem ligar/desligar: Reverb
+        # (Alt+R), Modificador de voz (Ctrl+Shift+M), Roger beep
+        # (Ctrl+Shift+R) e Eco / Delay (Ctrl+Shift+O). Um atalho
+        # apertado sem querer não pode ligar/desligar um efeito e
+        # deixar quem está começando perdido no programa; quem quiser
+        # ligar/desligar aperta Espaço ou Enter na caixa já focada.
+        # Só o Alt+O (Ouvir retorno) continua ligando/desligando.
+        focus_only = {
+            getattr(self, "reverb_checkbox", None),
+            getattr(self, "voice_checkbox", None),
+            getattr(self, "roger_beep_checkbox", None),
+            getattr(self, "delay_checkbox", None),
+        }
+        focus_only.discard(None)
         if key == wx.WXK_ESCAPE and getattr(self, "_editing_eq_preset", ""):
             # Esc cancela a edição da predefinição, igual ao botão
             # Cancelar edição: volta os ganhos salvos e o foco para
@@ -2883,6 +2897,8 @@ class MainFrame(wx.Frame):
             control = ctrl_shift.get(key)
             if control is not None:
                 self._focus_control(control)
+                if control in focus_only:
+                    return
                 if control.IsShown() and control.IsEnabled():
                     if isinstance(control, EffectToggleButton):
                         control.Activate()
@@ -2924,6 +2940,8 @@ class MainFrame(wx.Frame):
                         self._focus_control(eq_checkbox)
                     return
                 self._focus_control(control)
+                if control in focus_only:
+                    return
                 if control.IsShown() and control.IsEnabled():
                     if isinstance(control, EffectToggleButton):
                         control.Activate()
