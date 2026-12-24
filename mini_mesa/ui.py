@@ -440,12 +440,9 @@ class _CheckListAccessible(wx.Accessible):
             return wx.ACC_OK, state
         return wx.ACC_FAIL, 0
 
-    def GetFocus(self) -> tuple[wx.AccStatus, wx.Accessible | None]:
-        # A documentacao do wx diz que GetFocus deve devolver um objeto
-        # Accessible, e nao o id do filho. Devolver ACC_NOT_IMPLEMENTED
-        # faz o sistema usar a implementacao padrao da lista nativa,
-        # que e a correta para este controle.
-        return wx.ACC_NOT_IMPLEMENTED, None
+    # GetFocus foi removido de proposito: a versao anterior devolvia
+    # um resultado invalido e causava TypeError no console. Sem ele,
+    # o wx usa a implementacao padrao, que e a correta para esta lista.
 
     def GetDefaultAction(self, child_id: int) -> tuple[wx.AccStatus, str]:
         window = self.GetWindow()
