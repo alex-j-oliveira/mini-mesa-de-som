@@ -2032,9 +2032,9 @@ class MainFrame(wx.Frame):
         self.voice_box = voice_box
         box_voice = voice_box.GetStaticBox()
         self.voice_checkbox = EffectToggleButton(
-            box_voice, label="Modificador de voz"
+            box_voice, label="Modificador de voz (Ctrl+Shift+M)"
         )
-        self.voice_checkbox.SetName("Modificador de voz, Ctrl+Shift+M")
+        self.voice_checkbox.SetName("Modificador de voz (Ctrl+Shift+M)")
         self.voice_checkbox.SetValue(self.preferences.voice_enabled)
         self.voice_checkbox.BindToggle(self._on_voice_changed)
 
@@ -2068,9 +2068,9 @@ class MainFrame(wx.Frame):
 
         self.voice_compatibility = EffectToggleButton(
             box_voice,
-            label="Modo de compatibilidade",
+            label="Modo de compatibilidade (Ctrl+Shift+C)",
         )
-        self.voice_compatibility.SetName("Modo de compatibilidade, Ctrl+Shift+C")
+        self.voice_compatibility.SetName("Modo de compatibilidade (Ctrl+Shift+C)")
         self.voice_compatibility.SetValue(self.preferences.voice_compatibility_mode)
         self.voice_compatibility.Enable(self.preferences.voice_enabled)
         self.voice_compatibility.BindToggle(self._on_voice_changed)
@@ -2197,16 +2197,16 @@ class MainFrame(wx.Frame):
         )
         self.ambience_intensity.Bind(wx.EVT_SLIDER, self._on_creative_changed)
         self.roger_beep_checkbox = EffectToggleButton(
-            box_creative, label="Roger beep"
+            box_creative, label="Roger beep (Ctrl+Shift+R)"
         )
-        self.roger_beep_checkbox.SetName("Roger beep, Ctrl+Shift+R")
+        self.roger_beep_checkbox.SetName("Roger beep (Ctrl+Shift+R)")
         self.roger_beep_checkbox.SetValue(self.preferences.roger_beep_enabled)
         self.roger_beep_checkbox.BindToggle(self._on_creative_changed)
 
         self.delay_checkbox = EffectToggleButton(
-            box_creative, label="Eco / Delay"
+            box_creative, label="Eco / Delay (Ctrl+Shift+O)"
         )
-        self.delay_checkbox.SetName("Eco / Delay, Ctrl+Shift+O")
+        self.delay_checkbox.SetName("Eco / Delay (Ctrl+Shift+O)")
         self.delay_checkbox.SetValue(self.preferences.delay_enabled)
         self.delay_checkbox.BindToggle(self._on_creative_changed)
 
