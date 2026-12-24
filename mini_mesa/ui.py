@@ -2859,6 +2859,33 @@ class MainFrame(wx.Frame):
             self.notebook.SetSelection(index)
             self.notebook.SetFocus()
             return
+        if event.ControlDown() and not event.AltDown() and not event.ShiftDown():
+            # Ctrl+letra: ir direto para a guia. D = Dispositivos,
+            # V = Voz e efeitos, L = Limpeza da voz, A = Audio 3D,
+            # E = Painel de efeitos, G = Gravar. O Ctrl+Tab continua
+            # andando guia por guia; aqui o salto e direto.
+            tab_map = {
+                ord("D"): 0,
+                ord("V"): 1,
+                ord("L"): 2,
+                ord("A"): 3,
+                ord("E"): 4,
+                ord("G"): 5,
+            }
+            index = tab_map.get(key)
+            if index is not None:
+                focused = wx.Window.FindFocus()
+                if focused is not None and isinstance(
+                    focused, (wx.TextCtrl, wx.ComboBox)
+                ):
+                    # Nao roubar copiar/colar/selecionar de um campo
+                    # de texto: Ctrl+V cola e Ctrl+A seleciona tudo
+                    # no campo, sem trocar de guia.
+                    event.Skip()
+                    return
+                self.notebook.SetSelection(index)
+                self.notebook.SetFocus()
+                return
         if event.ControlDown() and event.ShiftDown() and not event.AltDown():
             # Ctrl+Shift: atalhos dos controles repetidos da guia Voz e
             # efeitos. A letra e a mesma do oficial, so muda o Alt para
